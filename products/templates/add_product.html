@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Product</title>
+</head>
+<body>
+
+    <h1>Add New Product</h1>
+
+    <form method="POST" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        <label>Product Category:</label>
+        <select name="category" required>
+            <option value="">Select Category</option>
+
+            {% for category in categories %}
+                <option value="{{ category.id }}">
+                    {{ category.name }}
+                </option>
+            {% endfor %}
+
+        </select>
+
+        <br><br>
+
+        <label>Product Name:</label>
+        <input type="text" name="name" required>
+
+        <br><br>
+
+        <label>Description:</label>
+        <textarea name="description" required></textarea>
+
+        <br><br>
+
+        <label>Price:</label>
+        <input type="number" name="price" step="0.01" min="0" required>
+
+        <br><br>
+
+        <label>Stock:</label>
+        <input type="number" name="stock" min="0" required>
+
+        <br><br>
+
+        <label>Product Image:</label>
+        <input type="file" name="image" accept="image/*">
+
+        <br><br>
+
+        <button type="submit">Add Product</button>
+
+    </form>
+
+    <br>
+
+    <a href="{% url 'product_list' %}">View All Products</a>
+
+</body>
+</html>

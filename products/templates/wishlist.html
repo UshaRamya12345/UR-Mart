@@ -1,0 +1,371 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Wishlist - UR Mart</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f3f6;
+            color: #333;
+        }
+
+        .navbar {
+            background: #172337;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            position: relative;
+            display: inline-block;
+            color: transparent;
+            background: linear-gradient(90deg, #ffcc00 0%, #fff4a3 25%, #ff9900 50%, #fff4a3 75%, #ffcc00 100%);
+            background-size: 220% 100%;
+            background-clip: text;
+            -webkit-background-clip: text;
+            opacity: 0;
+            animation: brandFadeIn 0.85s 0.18s ease-out forwards,
+                       brandGradient 5s 1.05s ease-in-out infinite;
+            transition: transform 0.35s cubic-bezier(.2,.8,.2,1),
+                        filter 0.35s ease;
+        }
+
+        .logo::after {
+            content: "";
+            position: absolute;
+            top: -15%;
+            left: -30%;
+            width: 18%;
+            height: 130%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,.78), transparent);
+            transform: skewX(-18deg);
+            pointer-events: none;
+            animation: brandShimmer 3.8s 1.2s ease-in-out infinite;
+        }
+
+        .logo:hover {
+            transform: translateY(-2px) scale(1.025);
+            filter: drop-shadow(0 5px 10px rgba(255,204,0,.22));
+        }
+
+        @keyframes brandFadeIn {
+            to { opacity: 1; }
+        }
+
+        @keyframes brandGradient {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        @keyframes brandShimmer {
+            0%, 18% { left: -30%; opacity: 0; }
+            28% { opacity: 1; }
+            58%, 100% { left: 115%; opacity: 0; }
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 15px;
+        }
+
+        h1 {
+            color: #172337;
+            margin-bottom: 25px;
+        }
+
+        .wishlist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 22px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 210px;
+            object-fit: contain;
+            padding: 15px;
+            background: #fff;
+            cursor: zoom-in;
+        }
+
+        .no-image {
+            height: 210px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #eee;
+            color: #777;
+        }
+
+        .product-info {
+            padding: 18px;
+        }
+
+        .product-info h3 {
+            margin-bottom: 10px;
+            color: #172337;
+        }
+
+        .category {
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .price {
+            font-size: 19px;
+            font-weight: bold;
+            color: #16a34a;
+            margin-bottom: 15px;
+        }
+
+        .stock {
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn {
+            display: block;
+            text-align: center;
+            padding: 11px;
+            border-radius: 5px;
+            text-decoration: none;
+            color: white;
+            font-size: 14px;
+        }
+
+        .cart-btn {
+            background: #2874f0;
+        }
+
+        .remove-btn {
+            background: #dc2626;
+        }
+
+        .empty {
+            background: white;
+            padding: 50px 20px;
+            text-align: center;
+            border-radius: 10px;
+        }
+
+        .empty h2 {
+            margin-bottom: 12px;
+        }
+
+        .shop-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 22px;
+            background: #2874f0;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 15px;
+            background: #dcfce7;
+            color: #166534;
+            border-radius: 5px;
+        }
+
+        footer {
+            background: #172337;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+
+    <nav class="navbar">
+
+        <h2 class="logo">UR Mart</h2>
+
+        <div>
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'product_list' %}">Products</a>
+            <a href="{% url 'view_cart' %}">Cart</a>
+            <a href="{% url 'profile' %}">Profile</a>
+        </div>
+
+    </nav>
+
+
+    <!-- WISHLIST -->
+
+    <div class="container">
+
+        <h1>❤️ My Wishlist</h1>
+
+        {% if messages %}
+
+            {% for message in messages %}
+
+                <div class="message">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+
+        {% if wishlist_items %}
+
+            <div class="wishlist-grid">
+
+                {% for item in wishlist_items %}
+
+                    <div class="product-card">
+
+                        {% if item.product.image %}
+
+                            <a href="{{ item.product.image.url }}"
+                               target="_blank"
+                               rel="noopener"
+                               aria-label="View full-size image of {{ item.product.name }}">
+                                <img
+                                    src="{{ item.product.image.url }}"
+                                    alt="{{ item.product.name }}"
+                                    class="product-image"
+                                >
+                            </a>
+
+                        {% else %}
+
+                            <div class="no-image">
+                                No Image Available
+                            </div>
+
+                        {% endif %}
+
+
+                        <div class="product-info">
+
+                            <h3>{{ item.product.name }}</h3>
+
+                            <p class="category">
+                                {{ item.product.category.name }}
+                            </p>
+
+                            <p class="price">
+                                ₹{{ item.product.price }}
+                            </p>
+
+                            <p class="stock">
+
+                                {% if item.product.stock > 0 %}
+
+                                    <span style="color:green;">
+                                        In Stock: {{ item.product.stock }}
+                                    </span>
+
+                                {% else %}
+
+                                    <span style="color:red;">
+                                        Out of Stock
+                                    </span>
+
+                                {% endif %}
+
+                            </p>
+
+
+                            <div class="buttons">
+
+                                {% if item.product.stock > 0 %}
+
+                                    <a
+                                        href="{% url 'wishlist_to_cart' item.id %}"
+                                        class="btn cart-btn"
+                                    >
+                                        Move to Cart
+                                    </a>
+
+                                {% endif %}
+
+
+                                <a
+                                    href="{% url 'remove_from_wishlist' item.id %}"
+                                    class="btn remove-btn"
+                                >
+                                    Remove from Wishlist
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+
+        {% else %}
+
+            <div class="empty">
+
+                <h2>Your Wishlist is Empty! ❤️</h2>
+
+                <p>Add your favourite products to your wishlist.</p>
+
+                <a href="{% url 'product_list' %}" class="shop-btn">
+                    Explore Products
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <footer>
+        <p>© 2026 UR Mart. All Rights Reserved.</p>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Order Successful - UR Mart</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #f1f3f6;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .success {
+            text-align: center;
+            color: #16a34a;
+            font-size: 45px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #172337;
+        }
+
+        .message {
+            text-align: center;
+            color: #555;
+            margin-bottom: 30px;
+        }
+
+        .section {
+            margin-top: 25px;
+            padding: 18px;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+
+        .section h3 {
+            color: #172337;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 10px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .total {
+            font-size: 20px;
+            font-weight: bold;
+            color: #16a34a;
+            margin-top: 15px;
+        }
+
+        .status {
+            color: #d97706;
+            font-weight: bold;
+        }
+
+        .home-btn {
+            display: block;
+            width: fit-content;
+            margin: 30px auto 0;
+            padding: 13px 25px;
+            background: #2874f0;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .home-btn:hover {
+            background: #1558c0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="success">✓</div>
+
+    <h2>Order Placed Successfully!</h2>
+
+    <p class="message">
+        Thank you for shopping with UR Mart.
+        Your order has been received.
+    </p>
+
+    <div class="section">
+        <h3>Order Information</h3>
+
+        <p><strong>Order ID:</strong> #{{ order.id }}</p>
+
+        <p>
+            <strong>Order Date:</strong>
+            {{ order.created_at|date:"d M Y, h:i A" }}
+        </p>
+
+        <p>
+            <strong>Order Status:</strong>
+            <span class="status">{{ order.status }}</span>
+        </p>
+
+        <p>
+            <strong>Payment Method:</strong>
+            {{ order.payment_method }}
+        </p>
+    </div>
+
+    <div class="section">
+        <h3>Delivery Details</h3>
+
+        <p><strong>Name:</strong> {{ order.full_name }}</p>
+
+        <p><strong>Phone:</strong> {{ order.phone }}</p>
+
+        <p><strong>Address:</strong> {{ order.address }}</p>
+
+        <p><strong>City:</strong> {{ order.city }}</p>
+
+        <p><strong>State:</strong> {{ order.state }}</p>
+
+        <p><strong>Pincode:</strong> {{ order.pincode }}</p>
+    </div>
+
+    <div class="section">
+        <h3>Ordered Products</h3>
+
+        {% for item in order.items.all %}
+
+            <div class="item">
+                <span>
+                    {{ item.product_name }} × {{ item.quantity }}
+                </span>
+
+                <span>
+                    ₹{{ item.subtotal }}
+                </span>
+            </div>
+
+        {% endfor %}
+
+        <p class="total">
+            Total Amount: ₹{{ order.total_amount }}
+        </p>
+    </div>
+
+    <a href="{% url 'home' %}" class="home-btn">
+        Continue Shopping
+    </a>
+
+</div>
+
+</body>
+</html>

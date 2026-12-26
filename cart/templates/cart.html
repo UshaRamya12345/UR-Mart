@@ -1,0 +1,474 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - UR Mart</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f3f6;
+            color: #333;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: #172337;
+            color: white;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 25px;
+            position: relative;
+            display: inline-block;
+            color: transparent;
+            background: linear-gradient(90deg, #ffcc00 0%, #fff4a3 25%, #ff9900 50%, #fff4a3 75%, #ffcc00 100%);
+            background-size: 220% 100%;
+            background-clip: text;
+            -webkit-background-clip: text;
+            opacity: 0;
+            animation: brandFadeIn 0.85s 0.18s ease-out forwards,
+                       brandGradient 5s 1.05s ease-in-out infinite;
+            transition: transform 0.35s cubic-bezier(.2,.8,.2,1),
+                        filter 0.35s ease;
+        }
+
+        .logo::after {
+            content: "";
+            position: absolute;
+            top: -15%;
+            left: -30%;
+            width: 18%;
+            height: 130%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,.78), transparent);
+            transform: skewX(-18deg);
+            pointer-events: none;
+            animation: brandShimmer 3.8s 1.2s ease-in-out infinite;
+        }
+
+        .logo:hover {
+            transform: translateY(-2px) scale(1.025);
+            filter: drop-shadow(0 5px 10px rgba(255,204,0,.22));
+        }
+
+        @keyframes brandFadeIn {
+            to { opacity: 1; }
+        }
+
+        @keyframes brandGradient {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        @keyframes brandShimmer {
+            0%, 18% { left: -30%; opacity: 0; }
+            28% { opacity: 1; }
+            58%, 100% { left: 115%; opacity: 0; }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 22px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 15px;
+        }
+
+        .nav-links a:hover {
+            color: #ffcc00;
+        }
+
+        /* PAGE TITLE */
+        .page-title {
+            text-align: center;
+            padding: 30px 15px;
+        }
+
+        .page-title h1 {
+            color: #172337;
+            margin-bottom: 8px;
+        }
+
+        /* CART CONTAINER */
+        .cart-container {
+            max-width: 1100px;
+            margin: 0 auto 40px;
+            padding: 0 15px;
+        }
+
+        .cart-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            flex-wrap: wrap;
+        }
+
+        .product-image {
+            width: 130px;
+            height: 130px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: #f8fafc;
+            cursor: zoom-in;
+        }
+
+        .no-image {
+            width: 130px;
+            height: 130px;
+            background: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            color: #777;
+        }
+
+        .product-details {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .product-details h3 {
+            color: #172337;
+            margin-bottom: 10px;
+        }
+
+        .product-details p {
+            margin: 7px 0;
+            color: #555;
+        }
+
+        .price {
+            color: #16a34a !important;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        /* QUANTITY */
+        .quantity {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .quantity a {
+            text-decoration: none;
+            background: #2874f0;
+            color: white;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 5px;
+            font-size: 18px;
+        }
+
+        .quantity span {
+            font-weight: bold;
+        }
+
+        /* REMOVE BUTTON */
+        .remove-btn {
+            background: #ef4444;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .remove-btn:hover {
+            background: #dc2626;
+        }
+
+        /* ORDER SUMMARY */
+        .summary {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            max-width: 450px;
+            margin: 25px 0 0 auto;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .summary h2 {
+            color: #172337;
+            margin-bottom: 20px;
+        }
+
+        .total {
+            font-size: 23px;
+            font-weight: bold;
+            color: #16a34a;
+            margin-bottom: 20px;
+        }
+
+        .checkout-btn {
+            display: block;
+            text-align: center;
+            background: #ff9900;
+            color: #172337;
+            padding: 14px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .checkout-btn:hover {
+            background: #e68a00;
+        }
+
+        .continue-btn {
+            display: inline-block;
+            margin-top: 18px;
+            color: #2874f0;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        /* EMPTY CART */
+        .empty-cart {
+            background: white;
+            text-align: center;
+            padding: 60px 20px;
+            border-radius: 10px;
+        }
+
+        .empty-cart h2 {
+            color: #172337;
+            margin-bottom: 15px;
+        }
+
+        .empty-cart p {
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .shop-btn {
+            display: inline-block;
+            background: #2874f0;
+            color: white;
+            padding: 13px 25px;
+            border-radius: 5px;
+            text-decoration: none;
+        }
+
+        /* FOOTER */
+        footer {
+            background: #172337;
+            color: white;
+            text-align: center;
+            padding: 22px;
+            margin-top: 50px;
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                flex-direction: column;
+            }
+
+            .cart-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .product-image,
+            .no-image {
+                width: 100%;
+                height: 180px;
+            }
+
+            .summary {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+
+        <h2 class="logo">UR Mart</h2>
+
+        <div class="nav-links">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'product_list' %}">Products</a>
+            <a href="{% url 'view_cart' %}">🛒 Cart</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'view_wishlist' %}">❤️ My Wishlist</a>
+            {% endif %}
+        </div>
+
+    </nav>
+
+
+    <!-- PAGE TITLE -->
+    <div class="page-title">
+        <h1>Shopping Cart</h1>
+        <p>Review your products before checkout.</p>
+    </div>
+
+
+    <!-- CART CONTENT -->
+    <div class="cart-container">
+
+        {% if cart_items %}
+
+            {% for item in cart_items %}
+
+                <div class="cart-card">
+
+                    <!-- PRODUCT IMAGE -->
+                    {% if item.product.image %}
+                        <a href="{{ item.product.image.url }}"
+                           target="_blank"
+                           rel="noopener"
+                           aria-label="View full-size image of {{ item.product.name }}">
+                            <img
+                                src="{{ item.product.image.url }}"
+                                alt="{{ item.product.name }}"
+                                class="product-image"
+                            >
+                        </a>
+                    {% else %}
+                        <div class="no-image">
+                            No Image
+                        </div>
+                    {% endif %}
+
+
+                    <!-- PRODUCT DETAILS -->
+                    <div class="product-details">
+
+                        <h3>{{ item.product.name }}</h3>
+
+                        <p>
+                            Category:
+                            {{ item.product.category.name }}
+                        </p>
+
+                        <p class="price">
+                            ₹{{ item.product.price }}
+                        </p>
+
+                        <p>
+                            Subtotal: ₹{{ item.total_price }}
+                        </p>
+
+                        <!-- QUANTITY CONTROLS -->
+                        <div class="quantity">
+
+                            <a href="{% url 'decrease_quantity' item.id %}">
+                                −
+                            </a>
+
+                            <span>{{ item.quantity }}</span>
+
+                            <a href="{% url 'increase_quantity' item.id %}">
+                                +
+                            </a>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- REMOVE PRODUCT -->
+                    <a
+                        href="{% url 'remove_from_cart' item.id %}"
+                        class="remove-btn"
+                    >
+                        Remove
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+
+            <!-- ORDER SUMMARY -->
+            <div class="summary">
+
+                <h2>Order Summary</h2>
+
+                <p class="total">
+                    Total Amount: ₹{{ total }}
+                </p>
+
+                <a
+                    href="{% url 'checkout' %}"
+                    class="checkout-btn"
+                >
+                    Proceed to Checkout
+                </a>
+
+                <a
+                    href="{% url 'home' %}"
+                    class="continue-btn"
+                >
+                    ← Continue Shopping
+                </a>
+
+            </div>
+
+
+        {% else %}
+
+            <!-- EMPTY CART -->
+            <div class="empty-cart">
+
+                <h2>Your Cart is Empty!</h2>
+
+                <p>
+                    You haven't added any products to your cart yet.
+                </p>
+
+                <a href="{% url 'home' %}" class="shop-btn">
+                    Start Shopping
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- FOOTER -->
+    <footer>
+        <p>© 2026 UR Mart. All Rights Reserved.</p>
+        <p>Thank you for shopping with us!</p>
+    </footer>
+
+</body>
+</html>
